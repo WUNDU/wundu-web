@@ -2,7 +2,7 @@ import LoadingSpinner from "@/components/ui/loading-spinner";
 
 const Loading = () => {
   return (
-    <div className="flex items-center justify-center h-screen bg-white">
+    <div className="flex items-center justify-center h-dvh bg-white">
       <LoadingSpinner />
     </div>
   );

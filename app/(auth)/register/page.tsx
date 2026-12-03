@@ -246,9 +246,9 @@ const RegisterPage = () => {
         stepLabel={currentStep === 1 ? "Passo 1 de 2" : "Passo 2 de 2"}
       >
         {currentStep === 1 ? (
-          <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: "clamp(16px, 2.5dvh, 24px)" }}>
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-              <h1 style={{ fontSize: 28, fontWeight: 700, letterSpacing: "-0.02em" }}>
+              <h1 style={{ fontSize: "clamp(22px, 1.6dvh + 14px, 28px)", fontWeight: 700, letterSpacing: "-0.02em" }}>
                 Criar conta
               </h1>
               <p style={{ margin: 0, fontSize: 15, color: "var(--text-secondary)" }}>
@@ -256,7 +256,7 @@ const RegisterPage = () => {
               </p>
             </div>
 
-            <form onSubmit={submitPersonal} noValidate style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+            <form onSubmit={submitPersonal} noValidate style={{ display: "flex", flexDirection: "column", gap: "clamp(12px, 2dvh, 16px)" }}>
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                 <DsFieldLabel>Nome completo</DsFieldLabel>
                 <DsInput
@@ -329,7 +329,7 @@ const RegisterPage = () => {
               </div>
             </form>
 
-            <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: "clamp(12px, 2dvh, 16px)" }}>
               <DsButton
                 variant="primary"
                 size="lg"
@@ -358,9 +358,9 @@ const RegisterPage = () => {
             </p>
           </div>
         ) : (
-          <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: "clamp(16px, 2.5dvh, 24px)" }}>
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-              <h1 style={{ fontSize: 28, fontWeight: 700, letterSpacing: "-0.02em" }}>
+              <h1 style={{ fontSize: "clamp(22px, 1.6dvh + 14px, 28px)", fontWeight: 700, letterSpacing: "-0.02em" }}>
                 Cria a tua palavra-passe
               </h1>
               <p style={{ margin: 0, fontSize: 15, color: "var(--text-secondary)" }}>
@@ -368,7 +368,7 @@ const RegisterPage = () => {
               </p>
             </div>
 
-            <form onSubmit={submitSecurity} noValidate style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+            <form onSubmit={submitSecurity} noValidate style={{ display: "flex", flexDirection: "column", gap: "clamp(12px, 2dvh, 16px)" }}>
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                 <DsFieldLabel>Palavra-passe</DsFieldLabel>
                 <DsInput

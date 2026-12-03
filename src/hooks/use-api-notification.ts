@@ -1,6 +1,7 @@
 import { useCallback } from "react";
 import { useUserStore } from "@/store/user-store";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { ignoreCancelled } from "@/utils/promise";
 import { notificationService } from "@/services/notification.service";
 import type { NotificationResponse } from "@/types/dtos/notification.dto";
 
@@ -62,7 +63,7 @@ export function useApiNotification() {
   const fetchAll = useCallback(
     () => {
       if (!useUserStore.getState().isAuthenticated) return Promise.resolve(null as any);
-      return queryClient.ensureQueryData({ queryKey: ALL_KEY, queryFn: () => notificationService.getAll() });
+      return ignoreCancelled(queryClient.ensureQueryData({ queryKey: ALL_KEY, queryFn: () => notificationService.getAll() }));
     },
     [queryClient],
   );
@@ -70,7 +71,7 @@ export function useApiNotification() {
   const fetchUnread = useCallback(
     () => {
       if (!useUserStore.getState().isAuthenticated) return Promise.resolve(null as any);
-      return queryClient.ensureQueryData({ queryKey: UNREAD_KEY, queryFn: () => notificationService.getUnread() });
+      return ignoreCancelled(queryClient.ensureQueryData({ queryKey: UNREAD_KEY, queryFn: () => notificationService.getUnread() }));
     },
     [queryClient],
   );
@@ -78,7 +79,7 @@ export function useApiNotification() {
   const fetchUnreadCount = useCallback(
     () => {
       if (!useUserStore.getState().isAuthenticated) return Promise.resolve(null as any);
-      return queryClient.ensureQueryData({ queryKey: UNREAD_COUNT_KEY, queryFn: () => notificationService.getUnreadCount() });
+      return ignoreCancelled(queryClient.ensureQueryData({ queryKey: UNREAD_COUNT_KEY, queryFn: () => notificationService.getUnreadCount() }));
     },
     [queryClient],
   );

@@ -7,6 +7,7 @@ import type {
   TotalsByPeriodResponse,
   TotalsGranularity,
 } from "@/services/transaction.service";
+import { ignoreCancelled } from "@/utils/promise";
 import type { Page } from "@/types/dtos/common.dto";
 import type {
   DefineCategoryRequest,
@@ -211,8 +212,8 @@ export function useTransaction({
     onError: (error: any) => notify("error", "Erro", errorMessage(error, "Erro ao remover transação")),
   });
 
-  const getTransactions = useCallback(() => listQuery.refetch(), [listQuery.refetch]);
-  const refreshTransactions = useCallback(() => listQuery.refetch(), [listQuery.refetch]);
+  const getTransactions = useCallback(() => ignoreCancelled(listQuery.refetch()), [listQuery.refetch]);
+  const refreshTransactions = useCallback(() => ignoreCancelled(listQuery.refetch()), [listQuery.refetch]);
 
   const addTransaction = useCallback(
     (data: TransactionDTO) => addMutation.mutateAsync(data).then(() => true).catch(() => false),
@@ -265,27 +266,29 @@ export function useTransaction({
         prev.startDate === normalized.startDate && prev.endDate === normalized.endDate ? prev : normalized,
       );
       setRangeRequested(true);
-      return queryClient.ensureQueryData({
-        queryKey: rangeKey(options),
-        queryFn: ({ signal }) => transactionService.getAllNotPaginated(options, signal),
-      });
+      return ignoreCancelled(
+        queryClient.ensureQueryData({
+          queryKey: rangeKey(options),
+          queryFn: ({ signal }) => transactionService.getAllNotPaginated(options, signal),
+        }),
+      );
     },
     [queryClient, authReady],
   );
 
   const loadPage = useCallback(
     (page: number, force = false) => {
-      if (force) return queryClient.resetQueries({ queryKey: LIST_KEY });
+      if (force) return ignoreCancelled(queryClient.resetQueries({ queryKey: LIST_KEY }));
       // Página 0 = primeira do useInfiniteQuery: com autoFetch ela já corre
       // sozinha; sem dados (autoFetch: false), dispara-a explicitamente.
-      if (page === 0 && !listQuery.data) return listQuery.fetchNextPage();
+      if (page === 0 && !listQuery.data) return ignoreCancelled(listQuery.fetchNextPage());
       return Promise.resolve();
     },
     [queryClient, listQuery.data, listQuery.fetchNextPage],
   );
 
   const loadMore = useCallback(() => {
-    if (listQuery.hasNextPage && !listQuery.isFetchingNextPage) return listQuery.fetchNextPage();
+    if (listQuery.hasNextPage && !listQuery.isFetchingNextPage) return ignoreCancelled(listQuery.fetchNextPage());
     return Promise.resolve();
   }, [listQuery.hasNextPage, listQuery.isFetchingNextPage, listQuery.fetchNextPage]);
 
@@ -306,7 +309,7 @@ export function useTransaction({
           if (pages.length > pageIndex) break;
           const last = pages[pages.length - 1];
           if (pages.length > 0 && last.last) break;
-          await fetchNextRef.current();
+          await ignoreCancelled(fetchNextRef.current());
           const fresh = queryClient.getQueryData<ListData>(LIST_KEY);
           if (!fresh || fresh.pages.length === pages.length) break;
         }

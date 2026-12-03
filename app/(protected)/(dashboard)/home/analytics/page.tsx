@@ -23,7 +23,6 @@ import GoalsComparison from "app/components/analysis/GoalsComparison";
 import SpendingHeatmap from "app/components/analysis/SpendingHeatmap";
 import FloatingMenu from "app/components/ui/FloatingMenu";
 import {
-  CATEGORY_CHART_COLORS,
   getExpensesByCategory,
   getGoalShares,
   getSpendingHeat,
@@ -37,7 +36,6 @@ import type { WorkbookMovement } from "app/utils/analysis-workbook";
 import { getCategory, toAppTransaction } from "app/utils/transaction-map";
 import { useGoal } from "@/hooks/use-goal";
 import {
-  useSpendingBreakdown,
   useTotalsByPeriod,
   useTransaction,
 } from "@/hooks/use-transaction";
@@ -59,14 +57,16 @@ type AnalysisTab = (typeof TABS)[number];
 
 const PERIOD_OPTIONS = [
   "Todo período",
+  "Esta semana",
   "Este mês",
   "Mês passado",
   "Este ano",
   "Personalizado",
 ] as const;
-type AnalysisPeriod = "all" | "month" | "last-month" | "year" | "custom";
+type AnalysisPeriod = "all" | "week" | "month" | "last-month" | "year" | "custom";
 const PERIOD_BY_LABEL: Record<(typeof PERIOD_OPTIONS)[number], AnalysisPeriod> = {
   "Todo período": "all",
+  "Esta semana": "week",
   "Este mês": "month",
   "Mês passado": "last-month",
   "Este ano": "year",
@@ -74,6 +74,7 @@ const PERIOD_BY_LABEL: Record<(typeof PERIOD_OPTIONS)[number], AnalysisPeriod> =
 };
 const PERIOD_LABEL: Record<AnalysisPeriod, (typeof PERIOD_OPTIONS)[number]> = {
   all: "Todo período",
+  week: "Esta semana",
   month: "Este mês",
   "last-month": "Mês passado",
   year: "Este ano",
@@ -114,6 +115,16 @@ function resolveRange(
   custom: { start: string; end: string },
 ): { start: string; end: string } {
   const todayKey = toDateKey(now);
+  if (period === "week") {
+    // Segunda a sexta da semana corrente, sem incluir futuro.
+    const monday = new Date(now);
+    monday.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+    const friday = new Date(monday);
+    friday.setDate(monday.getDate() + 4);
+    const start = toDateKey(monday);
+    const fridayKey = toDateKey(friday);
+    return { start, end: fridayKey <= todayKey ? fridayKey : todayKey };
+  }
   if (period === "custom") {
     return {
       start: custom.start,
@@ -417,6 +428,14 @@ function AnalyticsContent() {
   const rangeHint = useMemo<NonPaginatedQueryOptions | undefined>(() => {
     // Só depende de strings/booleanos estáveis — nunca de `new Date()`,
     // para o efeito de fetch não redisparar a cada render.
+    if (period === "week") {
+      const today = new Date(`${todayKey}T12:00:00`);
+      const monday = new Date(today);
+      monday.setDate(today.getDate() - ((today.getDay() + 6) % 7));
+      const friday = new Date(monday);
+      friday.setDate(monday.getDate() + 4);
+      return { startDate: toDateKey(monday), endDate: toDateKey(friday) <= todayKey ? toDateKey(friday) : todayKey };
+    }
     if (period === "month") return { startDate: `${todayKey.slice(0, 7)}-01`, endDate: todayKey };
     if (period === "last-month") {
       const year = Number(todayKey.slice(0, 4));
@@ -439,17 +458,14 @@ function AnalyticsContent() {
     void getAllNotPaginated(rangeHint);
   }, [getAllNotPaginated, rangeHint]);
 
-  // Agregados calculados no servidor — zero payload de transações:
-  // - gráfico de 12 meses: `totals-by-period` (últimos 12 buckets por omissão)
-  // - donut de categorias do mês corrente: `spending-breakdown`
-  // Ambos com fallback para o cálculo local se o endpoint falhar.
+  // Agregado calculado no servidor — zero payload de transações:
+  // - gráfico de 12 meses em "Todo período": `totals-by-period`
+  //   (últimos 12 buckets por omissão), com fallback local se falhar.
+  // O donut de categorias usa sempre o mesmo `filtered` do período
+  // selecionado (cálculo local), sem endpoint travado no mês corrente.
   const useServerTotals = period === "all";
   const { data: serverTotals } = useTotalsByPeriod("month", undefined, undefined, {
     enabled: useServerTotals,
-  });
-  const useServerBreakdown = period === "month";
-  const { data: serverBreakdown } = useSpendingBreakdown("1M", {
-    enabled: useServerBreakdown,
   });
 
   const transactions = useMemo(
@@ -473,7 +489,108 @@ function AnalyticsContent() {
 
   /* Derivações do período selecionado */
   const summary = useMemo(() => getTransactionSummary(filtered), [filtered]);
+  // Motor de granularidade adaptativa do gráfico de fluxo financeiro:
+  // - semana: 5 dias úteis (seg–sex)
+  // - mês / mês passado: 4 semanas (S1–S4)
+  // - ano: 12 meses; "Todo período": últimos 12 meses
+  // - personalizado: ≤14 dias → dias; ≤62 dias → semanas; senão meses.
   const clientMonthly = useMemo(() => {
+    const add = (tx: { date?: string; type: string; amount: number }, index: number, income: number[], expenses: number[]) => {
+      if (index < 0 || index >= income.length || !tx.date) return;
+      if (tx.type === "income") income[index] += tx.amount;
+      else expenses[index] += tx.amount;
+    };
+    const dayDiff = (from: string, to: string) =>
+      Math.round(
+        (new Date(`${to}T12:00:00`).getTime() - new Date(`${from}T12:00:00`).getTime()) / 86400000,
+      );
+    if (period === "week") {
+      const months = ["SEG", "TER", "QUA", "QUI", "SEX"];
+      const income = new Array<number>(5).fill(0);
+      const expenses = new Array<number>(5).fill(0);
+      for (const tx of filtered) {
+        const key = dateKeyOf(tx.date);
+        if (key < range.start || key > range.end) continue;
+        add(tx, dayDiff(range.start, key), income, expenses);
+      }
+      return { months, keys: months, income, expenses };
+    }
+    if (period === "month" || period === "last-month") {
+      const months = ["S1", "S2", "S3", "S4"];
+      const income = new Array<number>(4).fill(0);
+      const expenses = new Array<number>(4).fill(0);
+      for (const tx of filtered) {
+        const key = dateKeyOf(tx.date);
+        if (key < range.start || key > range.end) continue;
+        const day = Number(key.slice(8, 10));
+        if (!Number.isFinite(day)) continue;
+        add(tx, Math.min(3, Math.floor((day - 1) / 7)), income, expenses);
+      }
+      return { months, keys: months, income, expenses };
+    }
+    if (period === "year") {
+      const year = range.start.slice(0, 4);
+      const months = MONTHS_SHORT.slice();
+      const keys = months.map((_, i) => `${year}-${String(i + 1).padStart(2, "0")}`);
+      const income = new Array<number>(12).fill(0);
+      const expenses = new Array<number>(12).fill(0);
+      for (const tx of filtered) {
+        const key = dateKeyOf(tx.date);
+        if (key < range.start || key > range.end) continue;
+        add(tx, Number(key.slice(5, 7)) - 1, income, expenses);
+      }
+      return { months, keys, income, expenses };
+    }
+    if (period === "custom") {
+      const span = Math.max(0, dayDiff(range.start, range.end));
+      if (span <= 14) {
+        const months: string[] = [];
+        for (let d = 0; d <= span; d++) {
+          const date = new Date(new Date(`${range.start}T12:00:00`).getTime() + d * 86400000);
+          months.push(
+            `${String(date.getDate()).padStart(2, "0")}/${String(date.getMonth() + 1).padStart(2, "0")}`,
+          );
+        }
+        const income = new Array<number>(months.length).fill(0);
+        const expenses = new Array<number>(months.length).fill(0);
+        for (const tx of filtered) add(tx, dayDiff(range.start, dateKeyOf(tx.date)), income, expenses);
+        return { months, keys: months, income, expenses };
+      }
+      if (span <= 62) {
+        const count = Math.ceil((span + 1) / 7);
+        const base = new Date(`${range.start}T12:00:00`).getTime();
+        const months = Array.from({ length: count }, (_, i) => {
+          const date = new Date(base + i * 7 * 86400000);
+          return `${String(date.getDate()).padStart(2, "0")}/${String(date.getMonth() + 1).padStart(2, "0")}`;
+        });
+        const income = new Array<number>(count).fill(0);
+        const expenses = new Array<number>(count).fill(0);
+        for (const tx of filtered) {
+          const index = Math.floor(dayDiff(range.start, dateKeyOf(tx.date)) / 7);
+          add(tx, index, income, expenses);
+        }
+        return { months, keys: months, income, expenses };
+      }
+      const startMonth = new Date(`${range.start.slice(0, 7)}-01T12:00:00`);
+      const endMonth = new Date(`${range.end.slice(0, 7)}-01T12:00:00`);
+      const count =
+        (endMonth.getFullYear() - startMonth.getFullYear()) * 12 +
+        (endMonth.getMonth() - startMonth.getMonth()) +
+        1;
+      const months: string[] = [];
+      const keys: string[] = [];
+      for (let k = 0; k < count; k++) {
+        const date = new Date(startMonth.getFullYear(), startMonth.getMonth() + k, 1);
+        keys.push(`${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`);
+        months.push(MONTHS_SHORT[date.getMonth()]);
+      }
+      const income = new Array<number>(count).fill(0);
+      const expenses = new Array<number>(count).fill(0);
+      for (const tx of filtered) {
+        add(tx, keys.indexOf(dateKeyOf(tx.date).slice(0, 7)), income, expenses);
+      }
+      return { months, keys, income, expenses };
+    }
     const months: string[] = [];
     const keys: string[] = [];
     for (let k = 11; k >= 0; k--) {
@@ -498,8 +615,8 @@ function AnalyticsContent() {
     }
     return { months, keys, income, expenses };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filtered]);
-  // Gráfico de 12 meses: prefere os buckets do servidor (baratos); se o
+  }, [filtered, period, range]);
+  // "Todo período": prefere os buckets do servidor (baratos); se o
   // endpoint falhar ou vier vazio, cai para o cálculo local.
   const monthly = useMemo(() => {
     if (useServerTotals && serverTotals && serverTotals.buckets.length > 0) {
@@ -524,19 +641,8 @@ function AnalyticsContent() {
     () => monthly.income.map((value, i) => value - monthly.expenses[i]),
     [monthly],
   );
-  // Donut do mês corrente: prefere o breakdown do servidor, com fallback local.
-  const categories = useMemo(() => {
-    if (useServerBreakdown && serverBreakdown && serverBreakdown.length > 0) {
-      return serverBreakdown.map((slice) => ({
-        name: slice.categoryName,
-        value: slice.total,
-        colorVar:
-          (CATEGORY_CHART_COLORS as Record<string, string>)[slice.categoryName] ??
-          "--color-primary-300",
-      }));
-    }
-    return getExpensesByCategory(filtered);
-  }, [useServerBreakdown, serverBreakdown, filtered]);
+  // Donut/categorias: sempre o mesmo recorte de período (`filtered`).
+  const categories = useMemo(() => getExpensesByCategory(filtered), [filtered]);
   const heat = useMemo(() => getSpendingHeat(filtered), [filtered]);
   const appGoals = useMemo(() => apiGoals.map(toAppGoal), [apiGoals]);
   const goalShares = useMemo(() => getGoalShares(appGoals), [appGoals]);

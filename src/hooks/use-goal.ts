@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { ignoreCancelled } from "@/utils/promise";
 import { goalService } from "@/services/goal.service";
 import { useUiStore } from "@/store/ui-store";
 import { useUserStore } from "@/store/user-store";
@@ -112,7 +113,7 @@ export function useGoal() {
   });
 
   const getGoals = useCallback(
-    () => queryClient.prefetchQuery({ queryKey: GOALS_KEY, queryFn: () => goalService.list() }),
+    () => ignoreCancelled(queryClient.prefetchQuery({ queryKey: GOALS_KEY, queryFn: () => goalService.list() })),
     [queryClient],
   );
   const getAll = getGoals;

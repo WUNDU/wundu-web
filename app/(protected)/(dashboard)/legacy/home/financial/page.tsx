@@ -225,7 +225,7 @@ const FinancialObjectiveScreen: React.FC = () => {
                 </div>
               ) : (
                 <div className="flex flex-1 w-full min-h-0">
-                  <div className="flex flex-1 flex-col rounded-3xl bg-white p-6 mb-5 pb-8 shadow-lg border border-slate-100 min-h-0 max-h-[calc(100vh-220px)] overflow-hidden">
+                  <div className="flex flex-1 flex-col rounded-3xl bg-white p-6 mb-5 pb-8 shadow-lg border border-slate-100 min-h-0 max-h-[calc(100dvh-220px)] overflow-hidden">
                     <div className="flex-1 pr-2 min-h-0">
                       <div className="flex items-center justify-between mb-4">
                         <div>

@@ -36,7 +36,7 @@ const LegalTemplate: React.FC<LegalTemplateProps> = ({
   }, []);
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-dvh bg-white">
       <LandingHeader />
 
       {/* Hero Section */}

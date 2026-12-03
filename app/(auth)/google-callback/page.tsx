@@ -61,7 +61,7 @@ export default function GoogleCallbackPage() {
   }, [status, session, loginWithGoogle, router]);
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-6 bg-white md:bg-[#fafafa]">
+    <div className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-white md:bg-[#fafafa]">
       <div className="w-32">
         <LogoType />
       </div>

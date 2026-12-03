@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { ignoreCancelled } from "@/utils/promise";
 import { categoryService } from "@/services/category.service";
 import { useUiStore } from "@/store/ui-store";
 import { useUserStore } from "@/store/user-store";
@@ -65,7 +66,7 @@ export function useCategory() {
   });
 
   const getCategories = useCallback(
-    () => queryClient.prefetchQuery({ queryKey: CATEGORIES_KEY, queryFn: fetchSortedCategories }),
+    () => ignoreCancelled(queryClient.prefetchQuery({ queryKey: CATEGORIES_KEY, queryFn: fetchSortedCategories })),
     [queryClient],
   );
   const fetchActive = getCategories;

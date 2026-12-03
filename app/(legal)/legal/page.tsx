@@ -545,7 +545,7 @@ export default function LegalPage() {
   );
 
   return (
-    <div className="bg-white min-h-screen p-6 md:px-24 md:py-12 font-sans selection:bg-yellow-100">
+    <div className="bg-white min-h-dvh p-6 md:px-24 md:py-12 font-sans selection:bg-yellow-100">
       <div className="max-w-4xl mx-auto">
         {/* Signature Line */}
         <div className="h-0.5 w-12 bg-primary mb-8" />

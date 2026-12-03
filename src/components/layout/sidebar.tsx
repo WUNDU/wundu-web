@@ -109,13 +109,14 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, mobileOpen, onCloseMobile 
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.12 }}
+                className="shrink-0"
               >
-                <Image src={logotype} alt="Wundu" width={85} height={28} className="h-7 w-auto object-contain" priority />
+                <Image src={logotype} alt="Wundu" width={85} height={28} className="h-7 w-auto shrink-0 object-contain" priority />
               </motion.div>
             </AnimatePresence>
           ) : (
             <div className="w-9 h-9 rounded-xl bg-secondary/5 flex items-center justify-center overflow-hidden transition-transform duration-200 hover:rotate-2">
-              <Image src={logo} alt="Wundu" width={32} height={32} className="w-8 h-8 object-contain" priority />
+              <Image src={logo} alt="Wundu" width={32} height={32} className="w-8 h-8 shrink-0 object-contain" priority />
             </div>
           )}
         </div>

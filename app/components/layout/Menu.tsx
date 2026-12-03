@@ -125,7 +125,7 @@ export default function Menu({
   return (
     <aside
       className={[
-        "flex h-screen shrink-0 flex-col border-r border-(--card-barras) bg-(--bg-card) text-(--text-title) transition-[width] duration-200",
+        "flex h-dvh shrink-0 flex-col border-r border-(--card-barras) bg-(--bg-card) text-(--text-title) transition-[width] duration-200",
         collapsed ? "w-12" : "w-64",
         className,
       ]
@@ -141,7 +141,7 @@ export default function Menu({
             alt="Wundu"
             width={32}
             height={32}
-            className="size-8"
+            className="size-8 shrink-0"
             priority
           />
         ) : (
@@ -150,7 +150,7 @@ export default function Menu({
             alt="Wundu"
             width={234}
             height={65}
-            className="h-16.25 w-58.5 object-contain"
+            className="h-auto w-auto shrink-0 object-contain"
             priority
           />
         )}

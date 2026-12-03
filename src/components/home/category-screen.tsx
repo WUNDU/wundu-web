@@ -172,7 +172,7 @@ const CategoryScreen = ({
     <>
       {/* Mobile: Tela inteira */}
       <div className="fixed inset-0 bg-white z-40 md:hidden overflow-y-auto">
-        <div className="min-h-screen bg-gray-50">
+        <div className="min-h-dvh bg-gray-50">
           <div className="flex items-center justify-between p-6 bg-gray-100 border-b border-gray-100">
             <button
               onClick={handleClose}

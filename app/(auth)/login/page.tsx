@@ -186,9 +186,9 @@ const LoginPage: React.FC = () => {
   return (
     <AuthRoot>
       <AuthFormShell>
-        <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: "clamp(16px, 2.5dvh, 24px)" }}>
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            <h1 style={{ fontSize: 28, fontWeight: 700, letterSpacing: "-0.02em" }}>
+            <h1 style={{ fontSize: "clamp(22px, 1.6dvh + 14px, 28px)", fontWeight: 700, letterSpacing: "-0.02em" }}>
               Entrar na Wundu
             </h1>
             <p style={{ margin: 0, fontSize: 15, color: "var(--text-secondary)" }}>
@@ -196,7 +196,7 @@ const LoginPage: React.FC = () => {
             </p>
           </div>
 
-          <form onSubmit={handleLogin} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          <form onSubmit={handleLogin} style={{ display: "flex", flexDirection: "column", gap: "clamp(12px, 2dvh, 16px)" }}>
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
               <DsFieldLabel>Email</DsFieldLabel>
               <DsInput
@@ -232,7 +232,7 @@ const LoginPage: React.FC = () => {
             </div>
           </form>
 
-          <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: "clamp(12px, 2dvh, 16px)" }}>
             <DsButton
               variant="primary"
               size="lg"

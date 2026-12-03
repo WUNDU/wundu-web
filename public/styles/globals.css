@@ -499,14 +499,25 @@ html {
   scroll-behavior: smooth;
 }
 
-/* Hide scrollbar globally */
+/* Thin overlay scrollbars: internal scroll areas (auth column, tables,
+   drawers) keep a perceivable affordance instead of a hidden scroll. */
 ::-webkit-scrollbar {
-  display: none;
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, currentColor 28%, transparent);
+  border-radius: 8px;
+  border: 3px solid transparent;
+  background-clip: content-box;
 }
 
 * {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, currentColor 32%, transparent) transparent;
 }
 
 .open-sans {
@@ -747,7 +758,7 @@ html {
      (0,1,0) e o media query é mutuamente exclusivo com `2xl:`.
    ============================================================ */
 @layer utilities {
-  @media (width < 96rem) {
+  @media (width < 96rem), (height < 45rem) {
     /* ---- Tipografia (regra -2pt) ---- */
     .density-compact .text-\[18px\] { font-size: 1rem; }        /* 18 → 16 */
     .density-compact .text-\[16px\] { font-size: 0.875rem; }    /* 16 → 14 */

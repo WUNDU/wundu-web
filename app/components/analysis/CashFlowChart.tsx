@@ -6,11 +6,11 @@ import { formatAOACompact } from "../../utils/format-AOA";
 import { useMeasure } from "../../utils/use-measure";
 
 export type CashFlowData = {
-  /** 12 rótulos de mês (ex. ["OUT", …, "SET"]). */
+  /** Rótulos dos buckets do período (meses, semanas S1–S4 ou dias seg–sex). */
   months: string[];
-  /** Totais de entradas por mês (12). */
+  /** Totais de entradas por bucket (mesmo comprimento de `months`). */
   income: number[];
-  /** Totais de gastos por mês (12). */
+  /** Totais de gastos por bucket (mesmo comprimento de `months`). */
   expenses: number[];
 };
 
@@ -30,6 +30,10 @@ const GRID_Y = [61.4, 112.08, 166.93, 221.11, 276.26, 336.84];
 const GRID_X0 = 33.14;
 const GRID_X1 = 737.85;
 const Y_LABEL_X = 28;
+/* Margem à esquerda do viewBox: rótulos do eixo Y têm textAnchor="end"
+ * em x=28 e os mais largos ("250,5k", "12,5M") passam de x=0, sendo
+ * cortados pela viewport do SVG. O PAD dá respiro sem mexer na geometria. */
+const LABEL_PAD = 16;
 const Y_LABEL_Y = [15.5, 65.3, 115, 169.8, 223.2, 278, 328.5];
 const X_LABEL_Y = 371.4;
 const MONTH_HALF = 32;
@@ -60,10 +64,10 @@ function niceTop(maxValue: number): { top: number; step: number } {
   return { top: 60 * power, step: 10 * power };
 }
 
-const pad12 = (values: number[]) =>
-  Array.from({ length: 12 }, (_, i) => values[i] ?? 0);
-const padMonths = (months: string[]) =>
-  Array.from({ length: 12 }, (_, i) => months[i] ?? "");
+const padTo = (values: number[], length: number) =>
+  Array.from({ length }, (_, i) => values[i] ?? 0);
+const padMonthsTo = (months: string[], length: number) =>
+  Array.from({ length }, (_, i) => months[i] ?? "");
 
 function valueToY(value: number, top: number): number {
   const clamped = Math.max(0, Math.min(value, top));
@@ -93,9 +97,10 @@ export default function CashFlowChart({ months, income, expenses }: CashFlowData
   const plotW = measured || DESIGN_W;
   const sx = (x: number) => (x / DESIGN_W) * plotW;
 
-  const monthLabels = padMonths(months);
-  const incomeValues = pad12(income);
-  const expenseValues = pad12(expenses);
+  const bucketCount = Math.max(months.length, income.length, expenses.length, 1);
+  const monthLabels = padMonthsTo(months, bucketCount);
+  const incomeValues = padTo(income, bucketCount);
+  const expenseValues = padTo(expenses, bucketCount);
   const balanceValues = incomeValues.map((value, i) => value - expenseValues[i]);
   const { top, step } = niceTop(
     Math.max(...incomeValues, ...expenseValues, ...balanceValues),
@@ -104,7 +109,16 @@ export default function CashFlowChart({ months, income, expenses }: CashFlowData
     axisLabel(step * (6 - i)),
   );
 
-  const barX = BAR_X.map((x) => sx(x + PLOT_SHIFT));
+  // 12 buckets: geometria 1:1 do Figma; outros N: mesma área útil, espaçamento uniforme.
+  const barPositions =
+    bucketCount === BAR_X.length
+      ? BAR_X
+      : Array.from(
+          { length: bucketCount },
+          (_, i) =>
+            GRID_X0 + ((i + 0.5) * (GRID_X1 - GRID_X0)) / bucketCount - BAR_W / 2,
+        );
+  const barX = barPositions.map((x) => sx(x + PLOT_SHIFT));
   const gridX0 = sx(GRID_X0 + PLOT_SHIFT);
   const gridX1 = sx(GRID_X1 + PLOT_SHIFT);
 
@@ -154,10 +168,10 @@ export default function CashFlowChart({ months, income, expenses }: CashFlowData
       <div className="w-full overflow-x-auto lg:overflow-visible">
         <div ref={wrapRef} className="w-full min-w-0">
           <svg
-          viewBox={`0 0 ${plotW} ${PLOT_H}`}
+          viewBox={`${-LABEL_PAD} 0 ${plotW + LABEL_PAD} ${PLOT_H}`}
           className="block h-auto w-full"
           role="img"
-          aria-label="Gráfico de entradas e gastos por mês com linha do saldo"
+          aria-label="Gráfico de entradas e gastos por período com linha do saldo"
         >
           {/* Grelha horizontal */}
           {GRID_Y.map((y, i) => (

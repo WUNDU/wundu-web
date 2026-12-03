@@ -23,7 +23,7 @@ export default function Layout({ children, className }: LayoutProps) {
   const isAi = pathname === "/home/ai" || pathname.startsWith("/home/ai/");
 
   return (
-    <div className="flex h-screen overflow-hidden bg-(--bg-body)">
+    <div className="flex h-dvh overflow-hidden bg-(--bg-body)">
       <Menu
         collapsed={collapsed}
         onToggle={() => setCollapsed((value) => !value)}

@@ -331,10 +331,15 @@
 /* ─── Shell responsivo ─── */
 .wundu-auth.wa-authroot {
   width: 100%;
+  height: 100vh;
+  height: 100svh;
+  height: 100dvh;
   min-height: 100vh;
+  min-height: 100svh;
   min-height: 100dvh;
   display: flex;
   overflow: hidden;
+  overscroll-behavior: none;
   position: relative;
 }
 .wundu-auth .wa-formcol {
@@ -364,6 +369,14 @@
   .wundu-auth .wa-panel-bottom { padding: 4px 32px 24px; gap: 18px; }
   .wundu-auth .wa-panel-title { font-size: 25px; }
   .wundu-auth .wa-panel-hero { max-width: 300px !important; }
+}
+/* Telas baixas (≤14", ~700px de altura): comprime a coluna do formulário
+   para o scroll interno ser exceção, não regra. */
+@media (max-height: 800px) {
+  .wundu-auth .wa-formcol { padding: 12px 20px 10px; }
+  .wundu-auth .wd-btn--lg { height: 44px; padding: 0 20px; font-size: 15px; }
+  .wundu-auth .wd-input { height: 44px; }
+  .wundu-auth .wa-code { height: 48px; font-size: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .wundu-auth .wa-dot,

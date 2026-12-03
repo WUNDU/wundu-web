@@ -352,7 +352,7 @@ export default function Support() {
         role="dialog"
         aria-modal="true"
         aria-label="Painel de suporte"
-        className={`fixed inset-x-0 bottom-0 top-auto z-50 flex max-h-[92dvh] w-full max-w-full flex-col rounded-t-3xl border-t border-(--card-barras) bg-(--background) transition-transform duration-300 ease-out lg:inset-x-auto lg:bottom-auto lg:left-auto lg:right-0 lg:top-0 lg:h-screen lg:max-h-dvh lg:w-[860px] lg:rounded-none lg:border-l lg:border-t-0 ${
+        className={`fixed inset-x-0 bottom-0 top-auto z-50 flex max-h-[92dvh] w-full max-w-full flex-col rounded-t-3xl border-t border-(--card-barras) bg-(--background) transition-transform duration-300 ease-out lg:inset-x-auto lg:bottom-auto lg:left-auto lg:right-0 lg:top-0 lg:h-dvh lg:max-h-dvh lg:w-[860px] lg:rounded-none lg:border-l lg:border-t-0 ${
           isOpen
             ? "translate-x-0 translate-y-0 lg:translate-x-0"
             : "translate-x-0 translate-y-full lg:translate-x-full lg:translate-y-0"

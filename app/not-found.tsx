@@ -7,7 +7,7 @@ import React from "react";
 
 const NotFound = () => {
   return (
-    <div className="flex flex-col items-center justify-center h-screen text-center">
+    <div className="flex flex-col items-center justify-center h-dvh text-center">
       <Image src={logotype} alt="Wundu Logo" className="mb-8 h-10 w-auto" />
       <h1 className="text-4xl font-bold text-gray-800">
         404 - Página Não Encontrada

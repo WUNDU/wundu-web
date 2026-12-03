@@ -24,7 +24,7 @@ export function AuthFormShell({
     <div className="wa-formcol">
       <div
         style={{
-          height: 56,
+          height: "clamp(44px, 7dvh, 56px)",
           flex: "0 0 auto",
           display: "flex",
           alignItems: "center",
@@ -73,13 +73,13 @@ export function AuthFormShell({
         <div
           style={{
             margin: "auto 0",
-            padding: "28px 0",
+            padding: "clamp(12px, 3dvh, 28px) 0",
             width: "100%",
             maxWidth: 400,
             alignSelf: "center",
             display: "flex",
             flexDirection: "column",
-            gap: 24,
+            gap: "clamp(16px, 2.5dvh, 24px)",
           }}
         >
           {children}
@@ -89,7 +89,7 @@ export function AuthFormShell({
       <div
         style={{
           flex: "0 0 auto",
-          paddingTop: 12,
+          paddingTop: "clamp(6px, 1.5dvh, 12px)",
           fontSize: 12,
           color: "var(--text-tertiary)",
           textAlign: "center",

@@ -1111,7 +1111,7 @@ export default function WunduLandingV2() {
         background: "var(--surface-page)",
         color: "var(--text-primary)",
         fontFamily: "var(--font-core)",
-        minHeight: "100vh",
+        minHeight: "100dvh",
         overflowX: "clip",
       }}
     >

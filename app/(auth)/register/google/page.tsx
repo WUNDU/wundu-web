@@ -74,7 +74,7 @@ export default function GoogleRegisterPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-white md:bg-[#fafafa]">
+    <div className="flex min-h-dvh flex-col bg-white md:bg-[#fafafa]">
       <header className="flex h-16 shrink-0 items-center justify-start px-8 md:px-12">
         <Link href={ROUTES.LANDINGPAGE} className="transition-opacity hover:opacity-80">
           <div className="w-32">

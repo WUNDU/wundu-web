@@ -392,7 +392,28 @@ function DashboardContent() {
             {errorMessages.join(" ")} Atualize a página para tentar novamente.
           </div>
         )}
-        <div className="hidden grid-cols-1 items-stretch gap-5 sm:grid-cols-2 lg:grid xl:grid-cols-5">
+        <div className="hidden grid-cols-1 items-stretch gap-5 sm:grid-cols-2 lg:grid lg:grid-cols-2 xl:grid-cols-5">
+          <BalanceHero
+            amount={balance?.balance ?? 0}
+            value={
+              isCardsLoading
+                ? "A carregar…"
+                : balance
+                  ? formatAOA(balance.balance)
+                  : "—"
+            }
+            change={
+              isCardsLoading || balancePct === null
+                ? ""
+                : formatPct(balancePct)
+            }
+            trend={
+              balancePct === null ? undefined : trendOf(balancePct)
+            }
+            comparison={comparisonLabel}
+            loading={isCardsLoading}
+            className="h-full min-w-0! max-w-none! lg:col-span-2 xl:col-span-1"
+          />
           <CardViews
             property1="Default"
             title="Entradas"
@@ -441,27 +462,6 @@ function DashboardContent() {
                 : "Saldo líquido diário nos últimos sete dias do período"
             }
             className="min-w-0! max-w-none!"
-          />
-          <BalanceHero
-            amount={balance?.balance ?? 0}
-            value={
-              isCardsLoading
-                ? "A carregar…"
-                : balance
-                  ? formatAOA(balance.balance)
-                  : "—"
-            }
-            change={
-              isCardsLoading || balancePct === null
-                ? ""
-                : formatPct(balancePct)
-            }
-            trend={
-              balancePct === null ? undefined : trendOf(balancePct)
-            }
-            comparison={comparisonLabel}
-            loading={isCardsLoading}
-            className="h-full min-w-0! max-w-none!"
           />
           <CardViews
             property1="Variant7"
